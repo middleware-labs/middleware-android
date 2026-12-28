@@ -93,7 +93,7 @@ class MiddlewareSourcemapPlugin implements Plugin<Project> {
             )
             task.backendUrl.set(
                     extension.backendUrl ?:
-                            "https://app.middleware.io/api/v1/rum/getSasUrl"
+                            MiddlewareSourcemapExtension.DEFAULT_BACKEND_URL
             )
             task.deleteAfterUpload.set(extension.deleteAfterUpload ?: false)
 

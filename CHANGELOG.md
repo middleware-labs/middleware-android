@@ -16,6 +16,13 @@ Maintaining this file:
 
 ## [Unreleased]
 
+### Fixed
+
+- Sourcemap plugin: mapping uploads work without setting `backendUrl`. The
+  default pointed at `/api/v1/android/getSasUrl`, which Middleware doesn't
+  serve, so `uploadMiddlewareMapping<Variant>` failed with HTTP 404 unless the
+  app set `backendUrl` itself. It now defaults to `/api/v1/rum/getSasUrl`.
+
 ## [3.2.2] - 2026-10-28
 
 ### Fixed
