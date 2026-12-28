@@ -14,11 +14,14 @@ class MiddlewareSourcemapExtension {
      */
     String appVersion
 
+    /** Middleware's hosted endpoint that hands out pre-signed upload URLs. */
+    static final String DEFAULT_BACKEND_URL = "https://app.middleware.io/api/v1/rum/getSasUrl"
+
     /**
      * Backend URL for obtaining a pre-signed upload URL.
      * Defaults to the Middleware hosted endpoint.
      */
-    String backendUrl = "https://app.middleware.io/api/v1/android/getSasUrl"
+    String backendUrl = DEFAULT_BACKEND_URL
 
     /**
      * When true, deletes the local mapping.txt after a successful upload.
