@@ -22,10 +22,12 @@ jobs:
       - name: Grant Permission to Execute Gradle
         run: chmod +x gradlew
 
+      # Only the plugin: the sample app applies the published plugin, whose
+      # upload task fails without an API key, and the app isn't released here.
       - name: Build with Gradle
         uses: gradle/gradle-build-action@v2
         with:
-          arguments: build
+          arguments: :sourcemap-plugin:build
 
       - name: Publish Sourcemap Plugin
         run: |
