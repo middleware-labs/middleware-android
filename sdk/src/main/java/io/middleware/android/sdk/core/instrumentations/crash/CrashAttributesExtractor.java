@@ -5,7 +5,6 @@ import static io.middleware.android.sdk.utils.Constants.EVENT_TYPE;
 
 import java.io.PrintWriter;
 import java.io.StringWriter;
-import java.util.Objects;
 
 import io.opentelemetry.android.instrumentation.crash.CrashDetails;
 import io.opentelemetry.api.common.AttributesBuilder;
@@ -19,16 +18,25 @@ public class CrashAttributesExtractor implements AttributesExtractor<CrashDetail
         attributes.put(COMPONENT_KEY, "crash");
         attributes.put(EVENT_TYPE, "error");
         if (middlewareCrashDetails != null) {
+            Throwable cause = middlewareCrashDetails.getCause();
+            String threadName = middlewareCrashDetails.getThread().getName();
             attributes.put("thread.id", middlewareCrashDetails.getThread().getId());
-            attributes.put("thread.name", middlewareCrashDetails.getThread().getName());
-            attributes.put("error.name", middlewareCrashDetails.getThread().getName());
-            attributes.put("exception.message", Objects.requireNonNull(middlewareCrashDetails.getCause().getMessage()));
-            attributes.put("error.message", Objects.requireNonNull(middlewareCrashDetails.getCause().getMessage()));
-            attributes.put("exception.stacktrace", stackTraceToString(middlewareCrashDetails.getCause()));
-            attributes.put("error.stack", stackTraceToString(middlewareCrashDetails.getCause()));
-            attributes.put("exception.type", middlewareCrashDetails.getClass().getName());
+            attributes.put("thread.name", threadName);
+            attributes.put("error.name", threadName);
+            // Many exceptions have no message (a bare NullPointerException, for one); the crash
+            // must still be reported.
+            String message = cause.getMessage();
+            if (message != null) {
+                attributes.put("exception.message", message);
+                attributes.put("error.message", message);
+            }
+            String stackTrace = stackTraceToString(cause);
+            attributes.put("exception.stacktrace", stackTrace);
+            attributes.put("error.stack", stackTrace);
+            // The thrown exception's class, not the CrashDetails wrapper's.
+            attributes.put("exception.type", cause.getClass().getName());
             attributes.put("exception.framework", "android");
-            attributes.put("error.type", middlewareCrashDetails.getClass().getName());
+            attributes.put("error.type", cause.getClass().getName());
         }
     }
 

@@ -1,5 +1,9 @@
 package io.middleware.android.sdk.core.instrumentations.crash;
 
+import static io.middleware.android.sdk.utils.Constants.LOG_TAG;
+
+import android.util.Log;
+
 import androidx.annotation.NonNull;
 
 import java.util.concurrent.TimeUnit;
@@ -26,11 +30,16 @@ final class CrashReportingExceptionHandler implements Thread.UncaughtExceptionHa
 
     @Override
     public void uncaughtException(@NonNull Thread t, @NonNull Throwable e) {
-        reportCrash(t, e);
+        try {
+            reportCrash(t, e);
 
-        // do our best to make sure the crash makes it out of the VM
-        CompletableResultCode flushResult = sdkTracerProvider.forceFlush();
-        flushResult.join(10, TimeUnit.SECONDS);
+            // do our best to make sure the crash makes it out of the VM
+            CompletableResultCode flushResult = sdkTracerProvider.forceFlush();
+            flushResult.join(10, TimeUnit.SECONDS);
+        } catch (Throwable reportingFailure) {
+            // A failure while reporting must never replace the app's own crash handling.
+            Log.w(LOG_TAG, "Could not report the crash", reportingFailure);
+        }
 
         // preserve any existing behavior
         if (existingHandler != null) {
