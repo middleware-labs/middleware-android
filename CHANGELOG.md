@@ -16,6 +16,8 @@ Maintaining this file:
 
 ## [Unreleased]
 
+## [3.2.3] - 2026-12-29
+
 ### Fixed
 
 - Crashes report the exception's class in `exception.type` and `error.type`
