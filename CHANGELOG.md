@@ -18,6 +18,14 @@ Maintaining this file:
 
 ### Fixed
 
+- Crashes report the exception's class in `exception.type` and `error.type`
+  (for example `java.lang.IllegalStateException`). Before, every crash reported
+  the SDK's internal `CrashDetails` class (or a shortened name such as `c1.a`
+  in R8 builds), so crashes couldn't be told apart by type.
+- A crash whose exception has no message (a bare `NullPointerException`, for
+  example) is now reported. Before, the SDK's crash handler threw while
+  reporting it, so the crash was never sent and the app's previous crash
+  handler didn't run.
 - Sourcemap plugin: mapping uploads work without setting `backendUrl`. The
   default pointed at `/api/v1/android/getSasUrl`, which Middleware doesn't
   serve, so `uploadMiddlewareMapping<Variant>` failed with HTTP 404 unless the
